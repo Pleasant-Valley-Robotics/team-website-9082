@@ -112,6 +112,9 @@ Press `Ctrl+C` in the terminal to stop the site.
 the previous version running. To see what happened, open
 `https://dev-9082.firstpvrobotics.com/_platform/` (mentor password).
 
+How this site and Limitless Scrum (at `/scrum`) are deployed together, and how to
+update Scrum: [DEPLOYMENT.md](DEPLOYMENT.md).
+
 ## What's in the folder
 
 | File or folder | What it does |
