@@ -39,8 +39,9 @@ public class PageTests(WebApplicationFactory<Program> factory) : IClassFixture<W
         var links = Regex.Matches(nav, "href=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToList();
         Assert.NotEmpty(links);
 
-        // Links to other websites (https://...) aren't ours to check.
-        foreach (var href in links.Where(h => h.StartsWith('/')))
+        // Links to other websites (https://...) aren't ours to check, and neither is
+        // /scrum/: the Limitless Scrum app answers there, in its own container (compose.yaml).
+        foreach (var href in links.Where(h => h.StartsWith('/') && !h.StartsWith("/scrum/")))
         {
             var response = await _client.GetAsync(href);
             Assert.True(response.StatusCode == HttpStatusCode.OK, $"The menu links to {href}, which answered {(int)response.StatusCode}. Is there a page for it in Pages/?");
