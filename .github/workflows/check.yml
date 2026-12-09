@@ -13,6 +13,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Limitless Scrum goes live from here, so this is where a release without
+      # its What's New entry is stopped: the tag compose.yaml builds must be the
+      # newest entry in that tag's src/data/changelog.js. (Tags before v1.3.0
+      # predate What's New and are let through.)
+      - name: Limitless Scrum's What's New covers the version it builds
+        run: |
+          tag=$(grep -oE 'Limitless-Scrum\.git#v[0-9]+\.[0-9]+\.[0-9]+' compose.yaml | cut -d'#' -f2)
+          [ -n "$tag" ] || { echo "No Limitless-Scrum tag found in compose.yaml"; exit 1; }
+          if [ "$(printf '%s\n' v1.3.0 "$tag" | sort -V | head -1)" != v1.3.0 ]; then
+            echo "$tag predates What's New; nothing to check."; exit 0
+          fi
+          curl -fsSL "https://raw.githubusercontent.com/MeckMan2025/Limitless-Scrum/$tag/src/data/changelog.js" -o /tmp/changelog.mjs \
+            || { echo "Limitless-Scrum $tag has no src/data/changelog.js. Is the tag pushed?"; exit 1; }
+          node -e "import('/tmp/changelog.mjs').then(({ CHANGELOG }) => {
+            const top = CHANGELOG[0]?.version
+            if ('v' + top !== process.argv[1]) {
+              console.error('compose.yaml builds Limitless Scrum ' + process.argv[1] + ', but its newest What\\'s New entry is ' + top + '. Add the entry and release with npm run release.')
+              process.exit(1)
+            }
+            console.log('Limitless Scrum ' + process.argv[1] + ': What\\'s New says ' + CHANGELOG[0].items.length + ' thing(s) changed.')
+          })" "$tag"
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
